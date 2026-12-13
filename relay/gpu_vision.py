@@ -184,6 +184,12 @@ def response_events(result):
   elif item['type']=='custom_tool_call':initial.update(input='',status='in_progress')
   elif item['type']=='reasoning':initial.update(content=[])
   yield event('response.output_item.added',output_index=i,item=initial)
+  if item['type']=='function_call':
+   # Clients that rebuild arguments from the stream (Unharnessed, OpenAI SDKs) need these events;
+   # Codex itself reads the arguments from output_item.done.
+   args=item.get('arguments') or ''
+   yield event('response.function_call_arguments.delta',item_id=item.get('id'),output_index=i,delta=args)
+   yield event('response.function_call_arguments.done',item_id=item.get('id'),output_index=i,arguments=args)
   if item['type']=='message':
    for n,part in enumerate(item['content']):
     field='text' if part['type']=='output_text' else 'refusal'
