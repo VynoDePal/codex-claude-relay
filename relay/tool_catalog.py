@@ -16,7 +16,7 @@ _PLUGIN_SUFFIX = re.compile(r'\s*This tool is part of plugin \x60[^\x60]*\x60\.?
 # MCP servers whose nested tools stay verbatim: Codex app management and the
 # local delegation connectors are used routinely. App connectors and
 # platform-specific servers (iOS) are abbreviated and read on demand.
-FULL_SERVERS = frozenset({'codex_app', 'claude_code', 'gpu_agents', 'node_repl'})
+FULL_SERVERS = frozenset({'codex_app', 'claude_code', 'gpu_agents', 'node_repl', 'unharnessed'})
 SLIM_NOTE = ('\n\nNote from the model transport: {count} nested tool and namespace descriptions above are '
              'abbreviated (marked [abbreviated]) to keep each request small. Before calling an abbreviated '
              'tool, read its full description and argument declaration inside exec, for example '
