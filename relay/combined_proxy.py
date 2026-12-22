@@ -177,7 +177,8 @@ def create_app(root=ROOT,openai=OPENAI,gpu=None,claude_runner=run_cli,gemini_run
     with contextlib.suppress(asyncio.CancelledError,Exception):task.result()
    if not state['openai']:raise web.HTTPServiceUnavailable(text='OpenAI catalog unavailable')
    native_ids={m['slug'] for m in state['openai']}
-   models=with_research_model(state['openai']+[m for m in state['gpu'] if m['slug'] not in native_ids and m['slug'] not in CLAUDE_MODELS],root)
+   # Ultra N n'est plus propose dans le selecteur ; les anciens chats restent routes plus bas.
+   models=[m for m in state['openai']+[m for m in state['gpu'] if m['slug'] not in native_ids and m['slug'] not in CLAUDE_MODELS] if m.get('slug') not in RESEARCH_ALIASES]
    models=[m for m in models if m['slug'] not in CLAUDE_MODELS and m['slug'] not in GEMINI_MODELS]+claude_metadata()+gemini_metadata()
    return web.json_response({'models':models})
   try:

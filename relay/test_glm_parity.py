@@ -36,16 +36,13 @@ class GLMParityTests(unittest.IsolatedAsyncioTestCase):
         await self.up.close()
         self.tmp.cleanup()
 
-    async def test_catalog_enables_glm_images_and_keeps_both_research_modes(self):
+    async def test_catalog_enables_glm_images_and_hides_research_modes(self):
         r = await self.client.get('/v1/models',headers=self.headers)
         models = {m['slug']:m for m in (await r.json())['models']}
         self.assertEqual(models['glm-5.3-flash']['input_modalities'],['text','image'])
         self.assertEqual(models['gpt-test']['input_modalities'],['text','image'])
-        self.assertIn('deepseek-v4.1-ultra-n',models)
-        self.assertIn('glm-5.3-flash-ultra-n',models)
-        self.assertIn('0 à 3',models['glm-5.3-flash-ultra-n']['description'])
-        self.assertIn('0 à 10',models['deepseek-v4.1-ultra-n']['description'])
-        self.assertEqual(models['glm-5.3-flash-ultra-n']['input_modalities'],['text'])
+        self.assertNotIn('deepseek-v4.1-ultra-n',models)
+        self.assertNotIn('glm-5.3-flash-ultra-n',models)
 
     async def test_glm_research_uses_glm_config_and_reports_glm_alias(self):
         received = {}

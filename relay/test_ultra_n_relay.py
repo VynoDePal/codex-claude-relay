@@ -27,12 +27,12 @@ class ResearchDispatchTests(unittest.IsolatedAsyncioTestCase):
   self.headers={'Authorization':'Bearer native'}
  async def asyncTearDown(self):
   await self.client.close();await self.up.close();self.tmp.cleanup()
- async def test_catalog_adds_research_mode_and_preserves_native(self):
+ async def test_catalog_hides_research_mode_and_preserves_native(self):
   r=await self.client.get('/v1/models',headers=self.headers)
   models={m['slug']:m for m in (await r.json())['models']}
-  self.assertIn('deepseek-v4.1-ultra-n',models)
+  self.assertNotIn('deepseek-v4.1-ultra-n',models)
+  self.assertNotIn('glm-5.3-flash-ultra-n',models)
   self.assertEqual(models['gpt-test']['input_modalities'],['text','image'])
-  self.assertEqual(models['deepseek-v4.1-ultra-n']['default_reasoning_level'],'xhigh')
  async def test_compaction_uses_base_model_not_research(self):
   p={'model':'deepseek-v4.1-ultra-n','input':'A short summary','reasoning':{'effort':'xhigh'}}
   r=await self.client.post('/v1/responses/compact',headers=self.headers,json=p)
