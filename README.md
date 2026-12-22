@@ -36,7 +36,7 @@ flowchart LR
   R -->|modèles OpenAI| O[chatgpt.com/backend-api/codex]
   R -->|GLM, DeepSeek| G[Passerelle GPU privée]
   R -->|claude-code-opus| C[claude -p, Opus 5.5]
-  R -->|gemini-4-argon| A[agy, Antigravity]
+  R -->|gemini-4-neon| A[agy, Antigravity]
   D -->|MCP claude_code| M[Pont Claude Code]
   M --> CC[claude, tâche de codage dans un projet]
   S[codex-relays-check] -.vérifie.-> R

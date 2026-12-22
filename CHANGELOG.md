@@ -5,6 +5,16 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- Gemini : « Gemini 4 Argon » est remplacé par « Gemini 4 Neon » (`gemini-4-neon`, efforts low, medium, high et xhigh). Antigravity 1.6.2 a retiré Argon ; les anciens chats `gemini-4-argon` sont redirigés vers Neon au lieu d’échouer.
+- Les modes Ultra N ne sont plus proposés dans le sélecteur. Les anciens chats Ultra N restent routés.
+- Le catalogue d’outils transmis à Claude et Gemini garde la description complète du connecteur `unharnessed`.
+
+### Corrigé
+
+- Les appels d’outils diffusés par les modèles GPU émettent maintenant `response.function_call_arguments.delta` et `.done`.
+
 ## [1.2.0] - 2026-11-11
 
 Trois modèles Claude dans le sélecteur : « Claude Opus » (nouveau nom de « Claude », `claude-opus-5-5`), « Claude Fable » (`claude-fable-5-2`) et « Claude Sonnet » (`claude-sonnet-5-5`).
