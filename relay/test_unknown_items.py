@@ -27,7 +27,7 @@ class UnknownItemsTest(unittest.TestCase):
         self.assertLess(len(rendered), MAX_UNKNOWN_CHARS + 600)
 
     def test_claude_and_gemini_prepare_do_not_raise(self):
-        for module, model in ((claude_relay, 'claude-code-opus'), (gemini_relay, 'gemini-4-argon')):
+        for module, model in ((claude_relay, 'claude-code-opus'), (gemini_relay, 'gemini-4-neon')):
             chat, _ = module.prepare(payload(model))
             self.assertIn('future_item_kind', json.dumps(chat['messages']))
 

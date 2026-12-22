@@ -52,7 +52,7 @@ class ClaudeDesktopTests(unittest.IsolatedAsyncioTestCase):
                 async with TestClient(TestServer(router)) as client:
                     response = await client.get('/v1/models?client_version=0.160.0', headers={'Authorization': 'Bearer native-test'})
                     self.assertEqual(response.status, 200)
-                    self.assertEqual([m['slug'] for m in (await response.json())['models']], ['gpt-test', 'glm-5.3-flash', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-argon'])
+                    self.assertEqual([m['slug'] for m in (await response.json())['models']], ['gpt-test', 'glm-5.3-flash', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-neon'])
 
     async def test_offline_gpu_does_not_hide_cached_models_and_claude(self):
         release = asyncio.Event()
@@ -71,7 +71,7 @@ class ClaudeDesktopTests(unittest.IsolatedAsyncioTestCase):
                     try:
                         response = await asyncio.wait_for(client.get('/v1/models?client_version=0.160.0', headers={'Authorization': 'Bearer native-test'}), 3)
                         self.assertEqual(response.status, 200)
-                        self.assertEqual([m['slug'] for m in (await response.json())['models']], ['cached-model', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-argon'])
+                        self.assertEqual([m['slug'] for m in (await response.json())['models']], ['cached-model', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-neon'])
                     finally:
                         release.set()
 
@@ -95,7 +95,7 @@ class ClaudeDesktopTests(unittest.IsolatedAsyncioTestCase):
                     response = await client.get('/v1/models?client_version=0.160.0', headers={'Authorization': 'Bearer native-test'})
                     self.assertEqual(response.status, 200)
                     models = (await response.json())['models']
-                    self.assertEqual([m['slug'] for m in models], ['gpt-test', 'glm-5.3-flash', 'deepseek-v4.1', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-argon'])
+                    self.assertEqual([m['slug'] for m in models], ['gpt-test', 'glm-5.3-flash', 'deepseek-v4.1', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-neon'])
                     claude = next(m for m in models if m['slug'] == 'claude-code-opus')
                     self.assertEqual(claude['display_name'], 'Claude Opus')
                     self.assertIn('Claude Opus 5.5', claude['description'])

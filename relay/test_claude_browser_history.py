@@ -97,7 +97,7 @@ class BrowserHistoryTest(unittest.TestCase):
         system, _, _ = cli_request(payload)
         self.assertIn('getScreenshot()', system)
         self.assertIn('coordinate scale', system)
-        instructions, _, _, _ = gemini_relay.cli_parts({**payload, 'model': 'gemini-4-argon'})
+        instructions, _, _, _ = gemini_relay.cli_parts({**payload, 'model': 'gemini-4-neon'})
         self.assertIn('cannot view images', instructions)
         self.assertNotIn('coordinate scale', instructions)
 

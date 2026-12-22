@@ -70,7 +70,7 @@ class GeminiCatalogTests(unittest.TestCase):
             gemini.compact_catalog(c)
 
     def test_prepare_applies_compaction_to_real_payloads(self):
-        payload = {'model': 'gemini-4-argon', 'input': 'Hi', 'tools': [
+        payload = {'model': 'gemini-4-neon', 'input': 'Hi', 'tools': [
             {'type': 'custom', 'name': 'exec', 'description': catalog(),
              'format': {'type': 'grammar', 'syntax': 'lark', 'definition': 'start: /.+/'}}]}
         chat_payload, mapping = gemini.prepare(payload)

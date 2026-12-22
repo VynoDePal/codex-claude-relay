@@ -89,7 +89,7 @@ print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_outp
             items += [{'role': 'assistant' if i % 2 else 'user', 'content': 'history ' + str(i) + ' ' + 'z' * 30000} for i in range(12)]
             items.append({'role': 'user', 'content': 'CURRENT_TASK_552'})
             with patch('gemini_relay.Path.home', return_value=root):
-                result = await gemini.run_cli({'model': 'gemini-4-argon', 'input': items}, root)
+                result = await gemini.run_cli({'model': 'gemini-4-neon', 'input': items}, root)
             observed = json.loads(result['output'][0]['content'][0]['text'])
             self.assertEqual(observed, {'task': True, 'summary': True})
             calls = [json.loads(l) for l in (root / '.local/bin/calls.jsonl').read_text().splitlines()]

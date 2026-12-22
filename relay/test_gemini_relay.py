@@ -20,13 +20,13 @@ class GeminiCatalogTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temp)
             (root / 'auth.json').write_text(json.dumps({'tokens': {'access_token': 'test-secret'}}))
             async with TestClient(TestServer(create_app(root, gemini_runner=runner))) as client:
-                response = await client.post('/v1/responses', headers={'Authorization': 'Bearer test-secret'}, json={'model': 'gemini-4-argon', 'input': 'Hi', 'stream': True})
+                response = await client.post('/v1/responses', headers={'Authorization': 'Bearer test-secret'}, json={'model': 'gemini-4-neon', 'input': 'Hi', 'stream': True})
                 events = [json.loads(line[6:]) for line in (await response.text()).splitlines() if line.startswith('data: ')]
                 self.assertEqual(events[-1]['type'], 'response.failed')
                 self.assertEqual(events[-1]['response']['error']['message'], 'Antigravity temporarily unavailable')
                 self.assertEqual(events[-1]['response']['status'], 'failed')
 
-    async def test_only_argon_is_added_without_hiding_existing_models(self):
+    async def test_only_neon_is_added_without_hiding_existing_models(self):
         async def native(request):
             return web.json_response({'models': [{'slug': 'gpt-test', 'display_name': 'GPT Test'}]})
         upstream = web.Application()
@@ -42,13 +42,13 @@ class GeminiCatalogTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(response.status, 200)
                     models = (await response.json())['models']
                     gemini = [m for m in models if m['slug'].startswith('gemini-')]
-                    self.assertEqual(len(gemini), 1, 'Gemini 4 Argon must be selectable exactly once')
-                    self.assertEqual(gemini[0]['display_name'], 'Gemini 4 Argon')
-                    self.assertEqual(gemini[0]['slug'], 'gemini-4-argon')
-                    self.assertEqual([e['effort'] for e in gemini[0]['supported_reasoning_levels']], ['low', 'medium', 'high'])
-                    self.assertEqual({m['slug'] for m in models}, {'gpt-test', 'glm-5.3-flash', 'deepseek-v4.1', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-argon'})
+                    self.assertEqual(len(gemini), 1, 'Gemini 4 Neon must be selectable exactly once')
+                    self.assertEqual(gemini[0]['display_name'], 'Gemini 4 Neon')
+                    self.assertEqual(gemini[0]['slug'], 'gemini-4-neon')
+                    self.assertEqual([e['effort'] for e in gemini[0]['supported_reasoning_levels']], ['low', 'medium', 'high', 'xhigh'])
+                    self.assertEqual({m['slug'] for m in models}, {'gpt-test', 'glm-5.3-flash', 'deepseek-v4.1', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-neon'})
 
-    async def test_argon_routes_locally_without_waiting_for_other_providers(self):
+    async def test_neon_routes_locally_without_waiting_for_other_providers(self):
         calls = []
         async def runner(payload, root):
             calls.append(payload)
@@ -59,19 +59,19 @@ class GeminiCatalogTests(unittest.IsolatedAsyncioTestCase):
             (root / 'auth.json').write_text(json.dumps({'tokens': {'access_token': 'test-secret'}}))
             app = create_app(root, 'http://127.0.0.1:1', 'http://127.0.0.1:1', gemini_runner=runner)
             async with TestClient(TestServer(app)) as client:
-                unauthorized = await client.post('/v1/responses', json={'model': 'gemini-4-argon', 'input': 'Hi'})
+                unauthorized = await client.post('/v1/responses', json={'model': 'gemini-4-neon', 'input': 'Hi'})
                 self.assertEqual(unauthorized.status, 401)
                 self.assertEqual(calls, [])
-                response = await asyncio.wait_for(client.post('/v1/responses', headers={'Authorization': 'Bearer test-secret'}, json={'model': 'gemini-4-argon', 'input': 'Hi', 'stream': True}), 1)
+                response = await asyncio.wait_for(client.post('/v1/responses', headers={'Authorization': 'Bearer test-secret'}, json={'model': 'gemini-4-neon', 'input': 'Hi', 'stream': True}), 1)
                 events = [json.loads(line[6:]) for line in (await response.text()).splitlines() if line.startswith('data: ')]
                 self.assertEqual(response.status, 200)
                 final = events[-1]['response']
-                self.assertEqual(final['model'], 'gemini-4-argon')
+                self.assertEqual(final['model'], 'gemini-4-neon')
                 self.assertEqual(final['output'][0]['content'][0]['text'], 'ARGON_LOCAL_OK')
                 self.assertEqual(len(calls), 1)
                 self.assertNotIn('test-secret', json.dumps(calls))
 
-    async def test_compaction_checkpoint_can_be_resumed_by_argon(self):
+    async def test_compaction_checkpoint_can_be_resumed_by_neon(self):
         seen = []
         async def runner(payload, root):
             seen.append(payload)
@@ -83,13 +83,13 @@ class GeminiCatalogTests(unittest.IsolatedAsyncioTestCase):
             app = create_app(root, gemini_runner=runner)
             async with TestClient(TestServer(app)) as client:
                 headers = {'Authorization': 'Bearer test-secret'}
-                response = await client.post('/v1/responses', headers=headers, json={'model': 'gemini-4-argon', 'input': [{'role': 'user', 'content': 'Remember ORANGE_731'}, {'type': 'compaction_trigger'}]})
+                response = await client.post('/v1/responses', headers=headers, json={'model': 'gemini-4-neon', 'input': [{'role': 'user', 'content': 'Remember ORANGE_731'}, {'type': 'compaction_trigger'}]})
                 self.assertEqual(response.status, 200)
                 checkpoint = (await response.json())['output']
                 self.assertEqual(checkpoint[0]['type'], 'compaction')
                 self.assertEqual(seen[-1]['tools'], [])
                 self.assertEqual(seen[-1]['tool_choice'], 'none')
-                response = await client.post('/v1/responses', headers=headers, json={'model': 'gemini-4-argon', 'input': checkpoint + [{'role': 'user', 'content': 'Continue'}]})
+                response = await client.post('/v1/responses', headers=headers, json={'model': 'gemini-4-neon', 'input': checkpoint + [{'role': 'user', 'content': 'Continue'}]})
                 self.assertEqual(response.status, 200)
                 self.assertIn('ORANGE_731', json.dumps(seen[-1]))
                 self.assertNotIn('encrypted_content', json.dumps(seen[-1]))
@@ -97,7 +97,7 @@ class GeminiCatalogTests(unittest.IsolatedAsyncioTestCase):
 
 class GeminiProtocolTests(unittest.TestCase):
     def payload(self):
-        return {'model': 'gemini-4-argon', 'input': 'Read then edit', 'tools': [
+        return {'model': 'gemini-4-neon', 'input': 'Read then edit', 'tools': [
             {'type': 'namespace', 'name': 'functions', 'description': 'Use the supplied client execution protocol.', 'tools': [
                 {'type': 'function', 'name': 'exec', 'parameters': {'type': 'object'}},
                 {'type': 'custom', 'name': 'apply_patch', 'format': {'type': 'grammar', 'syntax': 'lark', 'definition': 'start: "PATCH"'}},
@@ -118,10 +118,14 @@ class GeminiProtocolTests(unittest.TestCase):
         self.assertIn('PATCH_APPLIED', prompt)
 
     def test_native_reasoning_variants_and_usage_are_not_misreported(self):
-        for effort, expected in [('low', 'gemini-4-argon-low'), ('medium', 'gemini-4-argon-medium'), ('high', 'gemini-4-argon-high')]:
-            self.assertEqual(gemini.cli_model({'model': 'gemini-4-argon', 'reasoning': {'effort': effort}}), expected)
+        for effort, expected in [('low', 'gemini-4-neon-low'), ('medium', 'gemini-4-neon-medium'), ('high', 'gemini-4-neon-high'), ('xhigh', 'gemini-4-neon-xhigh')]:
+            self.assertEqual(gemini.cli_model({'model': 'gemini-4-neon', 'reasoning': {'effort': effort}}), expected)
         with self.assertRaises(ValueError):
-            gemini.cli_model({'model': 'gemini-4-argon', 'reasoning': {'effort': 'ultra'}})
+            gemini.cli_model({'model': 'gemini-4-neon', 'reasoning': {'effort': 'ultra'}})
+
+    def test_retired_argon_chats_are_served_by_neon(self):
+        self.assertEqual(gemini.cli_model({'model': 'gemini-4-argon', 'reasoning': {'effort': 'high'}}), 'gemini-4-neon-high')
+        self.assertEqual([m['slug'] for m in gemini.metadata()], ['gemini-4-neon'])
         payload = self.payload()
         _, mapping = gemini.prepare(payload)
         result = gemini.convert({'status': 'SUCCESS', 'structured_output': {'text': 'OK', 'calls': []}, 'usage': {'input_tokens': 100, 'cache_read_tokens': 40, 'output_tokens': 20, 'thinking_tokens': 5, 'total_tokens': 120}}, payload, mapping)
@@ -143,7 +147,7 @@ class GeminiProtocolTests(unittest.TestCase):
             gemini.convert({'status': 'SUCCESS', 'structured_output': {'text': '', 'calls': [{'name': alias, 'arguments': '{}'}]}}, payload, mapping)
 
     def test_images_fail_explicitly_instead_of_being_discarded(self):
-        payload = {'model': 'gemini-4-argon', 'input': [{'role': 'user', 'content': [{'type': 'input_image', 'image_url': 'data:image/png;base64,AA=='}]}]}
+        payload = {'model': 'gemini-4-neon', 'input': [{'role': 'user', 'content': [{'type': 'input_image', 'image_url': 'data:image/png;base64,AA=='}]}]}
         with self.assertRaisesRegex(ValueError, '[Ii]mage'):
             gemini.cli_request(payload)
 
@@ -166,7 +170,7 @@ class GeminiCliTests(unittest.IsolatedAsyncioTestCase):
 request=json.loads(sys.stdin.readline())
 receipt=request["message"]["content"].rsplit("\\n",1)[-1]
 name=sys.argv[sys.argv.index("--agent")+1]
-print(json.dumps({"event":"init","init":{"model":"gemini-4-argon-medium","agent":name}}),flush=True)
+print(json.dumps({"event":"init","init":{"model":"gemini-4-neon-medium","agent":name}}),flush=True)
 ready,_,_=select.select([sys.stdin],[],[],0.1)
 if ready and sys.stdin.read()=="":
     sys.exit(0)
@@ -174,10 +178,10 @@ print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_outp
 sys.stdin.read()
 ''')
             with patch('gemini_relay.Path.home', return_value=root):
-                result = await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'Hi'}, root)
+                result = await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'Hi'}, root)
             self.assertEqual(result['output'][0]['content'][0]['text'], 'stream preserved')
 
-    async def test_long_context_separates_instructions_and_pins_argon_and_profile(self):
+    async def test_long_context_separates_instructions_and_pins_neon_and_profile(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.fixture(root, '''import sys,json
@@ -191,7 +195,7 @@ print(json.dumps({"event":"init","init":{"model":args[args.index("--model")+1],"
 print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_output":{"text":str(len(data["message"]["content"])),"calls":[],"context_receipt":data["message"]["content"].rsplit("\\n",1)[-1]}}}))
 ''')
             with patch('gemini_relay.Path.home', return_value=root):
-                result = await gemini.run_cli({'model': 'gemini-4-argon', 'reasoning': {'effort': 'high'}, 'instructions': 'x' * 300000, 'input': 'ACTUAL_TASK'}, root)
+                result = await gemini.run_cli({'model': 'gemini-4-neon', 'reasoning': {'effort': 'high'}, 'instructions': 'x' * 300000, 'input': 'ACTUAL_TASK'}, root)
             self.assertLess(int(result['output'][0]['content'][0]['text']), 1000)
             observed = json.loads((root / 'observed.json').read_text())
             args = observed['args']
@@ -200,7 +204,7 @@ print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_outp
             self.assertIn('ACTUAL_TASK', observed['input'])
             self.assertIn('  - finish\n', observed['profile'])
             self.assertIn('commandExecutionPolicy: "off"', observed['profile'])
-            self.assertEqual(args[args.index('--model') + 1], 'gemini-4-argon-high')
+            self.assertEqual(args[args.index('--model') + 1], 'gemini-4-neon-high')
             self.assertEqual(args[args.index('--effort') + 1], 'high')
             self.assertTrue(args[args.index('--agent') + 1].startswith('codex-gemini-bridge-'))
             self.assertIn('--sandbox', args)
@@ -214,7 +218,7 @@ print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_outp
             profile = self.fixture(root, 'raise AssertionError("must never run")\n')
             profile.write_text('tools: [run_command]')
             with patch('gemini_relay.Path.home', return_value=root), self.assertRaisesRegex(ValueError, 'profile is missing or modified'):
-                await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'Hi'}, root)
+                await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'Hi'}, root)
             self.assertFalse((root / 'gemini-selector').exists())
 
     async def test_timeout_stops_cli_process(self):
@@ -228,7 +232,7 @@ time.sleep(30)
 ''')
             with patch('gemini_relay.Path.home', return_value=root), patch.object(gemini, 'CLI_TIMEOUT_SECONDS', .3):
                 with self.assertRaisesRegex(ValueError, 'request was stopped'):
-                    await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'Hi'}, root)
+                    await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'Hi'}, root)
             with self.assertRaises(ProcessLookupError):
                 os.kill(int((root / 'pid').read_text()), 0)
 
@@ -238,12 +242,12 @@ time.sleep(30)
             self.fixture(root, '''import json,sys
 sys.stdin.readline()
 name=sys.argv[sys.argv.index("--agent")+1]
-print(json.dumps({"event":"init","init":{"model":"gemini-4-argon-medium","agent":name}}))
+print(json.dumps({"event":"init","init":{"model":"gemini-4-neon-medium","agent":name}}))
 print(json.dumps({"event":"step_update","step_update":{"tool_info":{"name":"run_command"}}}))
 print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_output":{"text":"ok","calls":[]}}}))
 ''')
             with patch('gemini_relay.Path.home', return_value=root), self.assertRaisesRegex(ValueError, 'Unexpected native'):
-                await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'Hi'}, root)
+                await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'Hi'}, root)
 
 
 if __name__ == '__main__':

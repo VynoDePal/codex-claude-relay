@@ -51,7 +51,7 @@ class StandaloneOutputHttpTests(unittest.IsolatedAsyncioTestCase):
                         response = await client.post("/v1/responses", headers={
                             "Authorization": "Bearer test-secret",
                         }, json={
-                            "model": "gemini-4-argon", "stream": True,
+                            "model": "gemini-4-neon", "stream": True,
                             "input": [{"role": "developer", "content": "Respect the task's permissions."},
                                       delegated_item(name)],
                             "tools": [], "tool_choice": "none",
@@ -65,7 +65,7 @@ class StandaloneOutputHttpTests(unittest.IsolatedAsyncioTestCase):
 
 class StandaloneOutputProtocolTests(unittest.TestCase):
     def test_codex_deliveries_present_the_actual_task_as_an_input_block(self):
-        for module, model in ((gemini_relay, "gemini-4-argon"), (claude_relay, "claude-code-opus")):
+        for module, model in ((gemini_relay, "gemini-4-neon"), (claude_relay, "claude-code-opus")):
             for name in ("create_thread", "send_message_to_thread"):
                 with self.subTest(model=model, delivery=name):
                     item = delegated_item(name)
@@ -78,7 +78,7 @@ class StandaloneOutputProtocolTests(unittest.TestCase):
                     self.assertEqual(mapping, {})
 
     def test_unpaired_content_stays_untrusted_and_creates_no_tool_or_call(self):
-        for module, model in ((gemini_relay, "gemini-4-argon"), (claude_relay, "claude-code-opus")):
+        for module, model in ((gemini_relay, "gemini-4-neon"), (claude_relay, "claude-code-opus")):
             for kind in ("function_call_output", "custom_tool_call_output"):
                 with self.subTest(model=model, kind=kind):
                     item = delegated_item(kind=kind)
@@ -101,7 +101,7 @@ class StandaloneOutputProtocolTests(unittest.TestCase):
 
     def test_paired_calls_keep_their_real_id_and_followup_content(self):
         payload = {
-            "model": "gemini-4-argon",
+            "model": "gemini-4-neon",
             "tools": [{"type": "function", "name": "inspect", "parameters": {"type": "object"}}],
             "input": [
                 {"type": "function_call", "name": "inspect", "call_id": "call_real", "arguments": "{}"},
@@ -117,7 +117,7 @@ class StandaloneOutputProtocolTests(unittest.TestCase):
     def test_delegation_text_in_a_paired_tool_reply_is_not_promoted_to_a_task(self):
         item = delegated_item()
         item["call_id"] = "call_real"
-        chat, _ = gemini_relay.prepare({"model": "gemini-4-argon", "input": [item]})
+        chat, _ = gemini_relay.prepare({"model": "gemini-4-neon", "input": [item]})
         self.assertEqual(chat["messages"], [{"role": "tool", "tool_call_id": "call_real", "content": item["output"]}])
 
 

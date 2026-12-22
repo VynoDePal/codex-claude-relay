@@ -16,12 +16,12 @@ class GeminiPromptIntegrityTests(unittest.IsolatedAsyncioTestCase):
             fixtures.GeminiCliTests().fixture(root, '''import json,sys
 sys.stdin.readline()
 name=sys.argv[sys.argv.index("--agent")+1]
-print(json.dumps({"event":"init","init":{"model":"gemini-4-argon-medium","agent":name}}))
+print(json.dumps({"event":"init","init":{"model":"gemini-4-neon-medium","agent":name}}))
 print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_output":{"text":"Plausible but unverified","calls":[],"context_receipt":"wrong"}}}))
 ''')
             with patch('gemini_relay.Path.home', return_value=root):
                 with self.assertRaisesRegex(ValueError, 'context integrity'):
-                    await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'Read the complete task'}, root)
+                    await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'Read the complete task'}, root)
 
     async def test_large_instructions_do_not_hide_the_actual_task(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -36,10 +36,10 @@ visible=request["message"]["content"][:200000]
 intact="CURRENT_TASK_814" in visible
 has_policy="POLICY_END_933" in profile.read_text()
 data_isolated="CURRENT_TASK_814" not in profile.read_text()
-print(json.dumps({"event":"init","init":{"model":"gemini-4-argon-medium","agent":name}}))
+print(json.dumps({"event":"init","init":{"model":"gemini-4-neon-medium","agent":name}}))
 print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_output":{"text":json.dumps({"task_visible":intact,"policy_preserved":has_policy,"data_isolated":data_isolated}),"calls":[],"context_receipt":visible.rsplit("\\n",1)[-1]}}}))
 ''')
-            payload = {'model': 'gemini-4-argon',
+            payload = {'model': 'gemini-4-neon',
                        'instructions': 'Policy context. ' * 22000 + 'POLICY_END_933',
                        'input': 'CURRENT_TASK_814', 'tools': [], 'tool_choice': 'none'}
             with patch('gemini_relay.Path.home', return_value=root):
@@ -57,7 +57,7 @@ print(json.dumps({"event":"result","result":{"status":"SUCCESS","structured_outp
             fixtures.GeminiCliTests().fixture(root, 'raise AssertionError("oversized input must not launch")\n')
             with patch('gemini_relay.Path.home', return_value=root):
                 with self.assertRaisesRegex(ValueError, 'conversation.*too large'):
-                    await gemini.run_cli({'model': 'gemini-4-argon', 'input': 'é' * 200000}, root)
+                    await gemini.run_cli({'model': 'gemini-4-neon', 'input': 'é' * 200000}, root)
 
 
 if __name__ == '__main__':

@@ -42,7 +42,7 @@ class AdditionalToolsTest(unittest.TestCase):
         self.assertTrue(any('sleep' in json.dumps(t) for t in chat.get('tools', [])))
 
     def test_gemini_prepare_accepts_item(self):
-        chat, mapping = gemini_relay.prepare(payload('gemini-4-argon'))
+        chat, mapping = gemini_relay.prepare(payload('gemini-4-neon'))
         self.assertNotIn('additional_tools', json.dumps(chat['messages']))
 
     def test_cached_archive_rows_are_filtered(self):

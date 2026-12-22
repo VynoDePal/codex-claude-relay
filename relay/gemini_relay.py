@@ -1,4 +1,4 @@
-"""Gemini 4 Argon through Antigravity; client tools execute only in Codex."""
+"""Gemini 4 Neon through Antigravity; client tools execute only in Codex."""
 import asyncio
 import contextlib
 import copy
@@ -17,8 +17,9 @@ import claude_relay as shared
 from gpu_vision import VisionError
 from tool_catalog import ABBREVIATED_LINE_CHARS, _HEADING, _TOOL_HEADING, _abbreviate, _first_lines, _sections
 
-MODELS = {'gemini-4-argon': 'gemini-4-argon'}
-EFFORTS = ('low', 'medium', 'high')
+# Antigravity 1.6.2 retired Argon. Old Argon chats keep working through Neon.
+MODELS = {'gemini-4-neon': 'gemini-4-neon', 'gemini-4-argon': 'gemini-4-neon'}
+EFFORTS = ('low', 'medium', 'high', 'xhigh')
 AGENT_NAME = 'codex-gemini-bridge'
 CLI_TIMEOUT_SECONDS = 1800
 MAX_OUTPUT_BYTES = 32 * 1024 * 1024
@@ -85,10 +86,10 @@ commandExecutionPolicy: "off"
 def metadata():
     row = shared.metadata()[0]
     row.update(
-        slug='gemini-4-argon', display_name='Gemini 4 Argon', priority=120,
-        description='Gemini 4 Argon via Antigravity ; outils et permissions gérés par Codex.',
-        base_instructions='You are a coding assistant powered by Gemini 4 Argon inside Codex. Complete the user request, follow project instructions and configured permissions, use available Codex tools and verify results.',
-        supported_reasoning_levels=[{'effort': e, 'description': 'Gemini 4 Argon — ' + e} for e in EFFORTS],
+        slug='gemini-4-neon', display_name='Gemini 4 Neon', priority=120,
+        description='Gemini 4 Neon via Antigravity ; outils et permissions gérés par Codex.',
+        base_instructions='You are a coding assistant powered by Gemini 4 Neon inside Codex. Complete the user request, follow project instructions and configured permissions, use available Codex tools and verify results.',
+        supported_reasoning_levels=[{'effort': e, 'description': 'Gemini 4 Neon — ' + e} for e in EFFORTS],
         input_modalities=['text'], context_window=200000,
     )
     return [row]
