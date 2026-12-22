@@ -2,7 +2,6 @@
 
 > 2026-12-22 : Antigravity 1.6.2 a retire Gemini 4 Argon. Le relais sert maintenant `gemini-4-neon` (low, medium, high, xhigh) ; les anciens chats `gemini-4-argon` sont rediriges vers Neon. Les verifications datees mentionnant Argon sont historiques.
 
-
 Inspected on 2026-10-17. Recheck live tool descriptions before use; availability can change. Prefer the exposed MCP tools over launching a separate CLI. This reference does not grant permissions beyond the user's task or the tool's own requirements.
 
 ## Routes and identifiers
