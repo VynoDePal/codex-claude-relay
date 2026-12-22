@@ -7,8 +7,8 @@ import os
 from pathlib import Path
 import sys
 
-MODEL = 'gemini-4-argon'
-EFFORTS = ('low', 'medium', 'high')
+MODEL = 'gemini-4-neon'
+EFFORTS = ('low', 'medium', 'high', 'xhigh')
 MAX_INPUT_BYTES = 100000
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 INSTRUCTIONS = '''You are the Gemini analysis/review specialist for a task delegated by the user's Codex manager.

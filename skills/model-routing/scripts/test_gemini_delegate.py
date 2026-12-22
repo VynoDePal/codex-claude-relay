@@ -9,8 +9,8 @@ from gemini_delegate import build_payload, verified_result, delegate
 
 class GeminiDelegationTests(unittest.TestCase):
     def response(self):
-        return {'status': 'completed', 'model': 'gemini-4-argon',
-                'metadata': {'antigravity_model': 'gemini-4-argon-high'},
+        return {'status': 'completed', 'model': 'gemini-4-neon',
+                'metadata': {'antigravity_model': 'gemini-4-neon-high'},
                 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': 'A=18%, B=9%, total=15%'}]}],
                 'usage': {'input_tokens': 100, 'output_tokens': 20}}
 
@@ -24,7 +24,7 @@ class GeminiDelegationTests(unittest.TestCase):
 
     def test_complete_reply_reports_transport_evidence(self):
         result = verified_result(self.response(), 'high')
-        self.assertEqual(result['observed_model'], 'gemini-4-argon-high')
+        self.assertEqual(result['observed_model'], 'gemini-4-neon-high')
         self.assertEqual(result['reply'], 'A=18%, B=9%, total=15%')
         self.assertEqual(result['tool_calls'], 0)
 

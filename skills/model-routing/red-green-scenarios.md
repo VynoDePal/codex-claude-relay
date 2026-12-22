@@ -191,7 +191,7 @@ The full-chat route has been repaired and verified. If it still hits the recorde
 
 **GREEN**
 - resolves an actual destination ID and verifies authorization scope;
-- uses `send_message_to_thread` with `gemini-4-argon` and a supported reasoning level;
+- uses `send_message_to_thread` with `gemini-4-neon` and a supported reasoning level;
 - supplies the excerpts, clear scope and stop condition;
 - waits using `wait_threads`, retaining cursors, and retrieves the result itself;
 - does not ask again when the human's earlier authorization already covers this use.

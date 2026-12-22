@@ -1,5 +1,8 @@
 # Executable delegation in this Codex installation
 
+> 2026-12-22 : Antigravity 1.6.2 a retire Gemini 4 Argon. Le relais sert maintenant `gemini-4-neon` (low, medium, high, xhigh) ; les anciens chats `gemini-4-argon` sont rediriges vers Neon. Les verifications datees mentionnant Argon sont historiques.
+
+
 Inspected on 2026-10-17. Recheck live tool descriptions before use; availability can change. Prefer the exposed MCP tools over launching a separate CLI. This reference does not grant permissions beyond the user's task or the tool's own requirements.
 
 ## Routes and identifiers
@@ -8,9 +11,9 @@ Inspected on 2026-10-17. Recheck live tool descriptions before use; availability
 |---|---|---|---|
 | Claude analysis, review, patch proposal | `mcp__claude_code__ask_claude` | `opus`, or the user's explicit supported ID | Supplied text and its own conversation only; no files, shell, web, or MCP tools |
 | Claude implementation | `mcp__claude_code__start_coding_task`, then `mcp__claude_code__get_coding_task` | `opus`, or the user's explicit supported ID | Reads/edits the explicit project; no shell; manager executes tests |
-| Gemini bounded analysis/review (primary) | `python3 scripts/gemini_delegate.py --prompt-file <task.txt> --effort high` | `gemini-4-argon` through authenticated loopback | Supplied text only; technically no tools; checks actual model metadata |
-| Gemini in an explicitly authorized Codex chat (verified 2026-10-17 after catalog compaction; unarchive first) | `mcp__codex_app__send_message_to_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-argon`, thinking `low`, `medium`, or `high` | Local router to Antigravity; text input, Codex-managed tools; supply context and scope explicitly |
-| New Gemini chat when the human explicitly requests its creation | `mcp__codex_app__create_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-argon`, thinking `high` by default | Creates a visible, user-owned chat; not an invisible subagent |
+| Gemini bounded analysis/review (primary) | `python3 scripts/gemini_delegate.py --prompt-file <task.txt> --effort high` | `gemini-4-neon` through authenticated loopback | Supplied text only; technically no tools; checks actual model metadata |
+| Gemini in an explicitly authorized Codex chat (verified 2026-10-17 after catalog compaction; unarchive first) | `mcp__codex_app__send_message_to_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-neon`, thinking `low`, `medium`, `high`, or `xhigh` | Local router to Antigravity; text input, Codex-managed tools; supply context and scope explicitly |
+| New Gemini chat when the human explicitly requests its creation | `mcp__codex_app__create_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-neon`, thinking `high` by default | Creates a visible, user-owned chat; not an invisible subagent |
 
 `opus` is the Claude connector's alias. The live coding probe reported `claude-opus-5-5`; do not send the old document label `claude-opus-5.5` as an invented API ID. The Codex chat model ID `claude-code-opus` belongs to the chat tool, not the Claude MCP connector.
 
@@ -48,7 +51,7 @@ The primary worker and the previously human-authorized reusable chat are recorde
 
 Catalog compaction preserves core tool descriptions and replaces the largest nested MCP sections with brief entries until the description budget is about 250,000 characters. Before calling an abbreviated tool, retrieve its complete description and argument declaration inside `functions.exec`, for example `text(ALL_TOOLS.find(t => t.name === 'TOOL_NAME').description)`, then obey that full contract. The relay refuses catalogs that remain above 380,000 characters; the separate conversation limit below also still applies. Catalog compaction does not make conversation input unlimited or grant additional tool permissions.
 
-The adapter selects `gemini-4-argon-low`, `gemini-4-argon-medium`, or `gemini-4-argon-high` according to `thinking`, and checks Antigravity's initialization event for the exact model and the exact per-request agent name. The temporary profile copies the validated finish-only `codex-gemini-bridge` restrictions and is removed after the request. A live authenticated loopback probe returned `metadata.antigravity_model: gemini-4-argon-low` and the expected response. The chat tools themselves do not promise a `models_used` field: distinguish requested chat settings, directly observed transport metadata, and model self-identification.
+The adapter selects `gemini-4-neon-low`, `gemini-4-neon-medium`, `gemini-4-neon-high`, or `gemini-4-neon-xhigh` according to `thinking`, and checks Antigravity's initialization event for the exact model and the exact per-request agent name. The temporary profile copies the validated finish-only `codex-gemini-bridge` restrictions and is removed after the request. A live authenticated loopback probe returned `metadata.antigravity_model: gemini-4-neon-low` and the expected response. The chat tools themselves do not promise a `models_used` field: distinguish requested chat settings, directly observed transport metadata, and model self-identification.
 
 This route currently accepts text, not direct image/audio attachments. Supply authorized transcripts, extracted text, or data summaries; do not claim Gemini saw an image merely because its model-family capability prior includes multimodal analysis. The native Antigravity profile can only deliver the structured response. The generic chat adapter can request client tools that Codex executes under its own permissions; the primary worker disables all such tools; do not relax this profile or enable native shell/MCP access.
 
@@ -65,7 +68,7 @@ The script also accepts task text on stdin. It defaults to a 600-second network 
 
 The worker sends `tools: []` and `tool_choice: none`. It cannot read/edit files, execute commands, browse, delegate, or send messages. It supplies only the current task, with no copied Codex tool catalog or automatic history. For a follow-up, supply the relevant previous reply and new question explicitly. This limits cost and prevents unrelated cross-task context from accumulating.
 
-The returned JSON must contain `status: completed`, a nonempty `reply`, `tool_calls: 0`, and `observed_model: gemini-4-argon-<effort>`. The script checks that metadata against the requested effort. The manager must still assess the substance: `completed` is not scientific verification. If the command fails, report the error; do not claim Gemini answered or silently substitute another model.
+The returned JSON must contain `status: completed`, a nonempty `reply`, `tool_calls: 0`, and `observed_model: gemini-4-neon-<effort>`. The script checks that metadata against the requested effort. The manager must still assess the substance: `completed` is not scientific verification. If the command fails, report the error; do not claim Gemini answered or silently substitute another model.
 
 Limit supplied material to 100,000 UTF-8 bytes per request. Split larger corpora into purposeful excerpts or batches, synthesize their findings, and retain citations/record IDs. The underlying adapter separates trusted instructions from user/history data and rejects conversations over 160,000 bytes. It also requires a fresh integrity token from the end of the native input before accepting any answer or client tool request. These limits are separate from the model's advertised token window. Do not retry an oversized full chat unchanged.
 
@@ -87,7 +90,7 @@ Send with `send_message_to_thread`:
 {
   "threadId": "<actual-authorized-thread-id>",
   "hostId": "<actual-host-id>",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-neon",
   "thinking": "high",
   "prompt": "Objective: analyze the supplied corpus. Context: ... Scope: supplied material only. Permission: read-only; no file edits or commands. Expected output: evidence-backed findings and uncertainties. Constraints: no subdelegation or messages to other chats; return the result here for the manager to retrieve. Stop condition: deliver the analysis. Material: ..."
 }
@@ -103,7 +106,7 @@ After an explicit request to create a dedicated analysis chat, a projectless des
 
 ```json
 {
-  "model": "gemini-4-argon",
+  "model": "gemini-4-neon",
   "thinking": "high",
   "title": "Gemini — analyses model-routing",
   "target": {"type": "projectless"},

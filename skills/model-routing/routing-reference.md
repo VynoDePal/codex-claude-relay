@@ -4,7 +4,7 @@
 
 These are routing priors, not absolute model rankings or measured benchmarks. Calibrate them over time from observed performance. Filter candidates by a working, authorized transport first; names in this table are not API identifiers. See [codex-delegation.md](codex-delegation.md) for tool-specific identifiers.
 
-| Capability | GPT-6 Astra | Claude Opus 5.5 | Gemini 4 Argon |
+| Capability | GPT-6 Astra | Claude Opus 5.5 | Gemini 4 Neon |
 |---|---:|---:|---:|
 | scientific_reasoning | 5.0 | 4.7 | 4.8 |
 | experiment_design | 5.0 | 4.8 | 4.6 |
