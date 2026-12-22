@@ -8,7 +8,7 @@ from aiohttp import web,ClientSession,ClientTimeout,ClientError
 from gateway_proxy import normalize_request
 from gpu_ultra import relay_ultra
 from gpu_vision import VisionClient, has_images, relay_vision
-from ultra_n_relay import RESEARCH_ALIASES, load_config, relay_research, with_research_model
+from ultra_n_relay import RESEARCH_ALIASES, load_config, relay_research
 from claude_relay import MODELS as CLAUDE_MODELS, metadata as claude_metadata, relay_claude, run_cli
 from gemini_relay import MODELS as GEMINI_MODELS, metadata as gemini_metadata, relay_gemini, run_cli as run_gemini_cli
 from claude_compaction import PREFIX as CLAUDE_CHECKPOINT, read_summary
