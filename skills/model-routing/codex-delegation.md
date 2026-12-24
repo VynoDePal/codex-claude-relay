@@ -14,7 +14,7 @@ Inspected on 2026-10-17. Recheck live tool descriptions before use; availability
 | Gemini in an explicitly authorized Codex chat (verified 2026-10-17 after catalog compaction; unarchive first) | `mcp__codex_app__send_message_to_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-neon`, thinking `low`, `medium`, `high`, or `xhigh` | Local router to Antigravity; text input, Codex-managed tools; supply context and scope explicitly |
 | New Gemini chat when the human explicitly requests its creation | `mcp__codex_app__create_thread`, then `mcp__codex_app__wait_threads` | `gemini-4-neon`, thinking `high` by default | Creates a visible, user-owned chat; not an invisible subagent |
 
-`opus` is the Claude connector's alias. The live coding probe reported `claude-opus-5-5`; do not send the old document label `claude-opus-5.5` as an invented API ID. The Codex chat model ID `claude-code-opus` belongs to the chat tool, not the Claude MCP connector.
+`opus` is the Claude connector's alias. Since Claude Code 2.1.358 (verified 2026-12-24) the alias resolves to `claude-opus-5-6` (earlier probes reported `claude-opus-5-5`); do not send the old document label `claude-opus-5.5` as an invented API ID. The Codex chat model ID `claude-code-opus` belongs to the chat tool, not the Claude MCP connector.
 
 The native `collaboration.spawn_agent` model list in this installation contains OpenAI models only. Do not pass Claude/Gemini aliases to it. GLM/DeepSeek use the separate `gpu_agents` connector under the user's AGENTS.md; that connector does not provide Claude or Gemini.
 
