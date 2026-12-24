@@ -6,9 +6,9 @@ Chaque section décrit un problème réellement rencontré et la façon dont le 
 
 | Slug | Affiché | Modèle Claude Code | Efforts | Par défaut |
 |---|---|---|---|---|
-| `claude-code-opus` | Claude Opus | `claude-opus-5-5` | low, medium, high, xhigh, max | medium |
+| `claude-code-opus` | Claude Opus | `claude-opus-5-6` | low, medium, high, xhigh, max | medium |
 | `claude-code-fable` | Claude Fable | `claude-fable-5-2` | low, medium, high, xhigh, max | medium |
-| `claude-code-sonnet` | Claude Sonnet | `claude-sonnet-5-5` | low, medium, high, xhigh, max | medium |
+| `claude-code-sonnet` | Claude Sonnet | `claude-sonnet-5-6` | low, medium, high, xhigh, max | medium |
 
 - Chaque modèle a son propre profil dans `PROFILES` ([relay/claude_relay.py](../relay/claude_relay.py)) : nom affiché, efforts acceptés et effort par défaut. `ultra` n’existe pas pour Claude.
 - Les efforts de Claude Fable et de Claude Sonnet ont été vérifiés un par un auprès de Claude Code 2.1.322 le 11/11/2026 : contexte de 1 000 000 tokens, réponses jusqu’à 128 000 tokens.

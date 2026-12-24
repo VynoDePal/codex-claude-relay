@@ -6,7 +6,7 @@
 
 *La démo rejoue les sorties réelles des commandes : santé du routeur, catalogue des modèles servis, `codex-relays-check` et suites de tests.*
 
-Ce dépôt contient la configuration complète qui permet d’utiliser **Claude (Opus 5.5, via Claude Code)** comme modèle dans le sélecteur de Codex Desktop, avec tous les outils de Codex : shell, édition de fichiers, connecteurs, navigateur intégré, Google Chrome, délégation.
+Ce dépôt contient la configuration complète qui permet d’utiliser **Claude (Opus 5.6, via Claude Code)** comme modèle dans le sélecteur de Codex Desktop, avec tous les outils de Codex : shell, édition de fichiers, connecteurs, navigateur intégré, Google Chrome, délégation.
 
 Il contient aussi le connecteur **claude_code**, qui permet à n’importe quel modèle de Codex de déléguer une tâche de codage à Claude Code, et un contrôle automatique qui répare la configuration après les mises à jour de Codex Desktop.
 
@@ -35,7 +35,7 @@ flowchart LR
   D[Codex Desktop] -->|Responses API| R[Routeur local 127.0.0.1:4012]
   R -->|modèles OpenAI| O[chatgpt.com/backend-api/codex]
   R -->|GLM, DeepSeek| G[Passerelle GPU privée]
-  R -->|claude-code-opus| C[claude -p, Opus 5.5]
+  R -->|claude-code-opus| C[claude -p, Opus 5.6]
   R -->|gemini-4-neon| A[agy, Antigravity]
   D -->|MCP claude_code| M[Pont Claude Code]
   M --> CC[claude, tâche de codage dans un projet]

@@ -7,6 +7,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
+- Claude : « Claude Opus » appelle maintenant `claude-opus-5-6` et « Claude Sonnet » `claude-sonnet-5-6` (Claude Code 2.1.358). « Claude Fable » reste sur `claude-fable-5-2`. Les slugs et les efforts ne changent pas.
 - Gemini : « Gemini 4 Argon » est remplacé par « Gemini 4 Neon » (`gemini-4-neon`, efforts low, medium, high et xhigh). Antigravity 1.6.2 a retiré Argon ; les anciens chats `gemini-4-argon` sont redirigés vers Neon au lieu d’échouer.
 - Les modes Ultra N ne sont plus proposés dans le sélecteur. Les anciens chats Ultra N restent routés.
 - Le catalogue d’outils transmis à Claude et Gemini garde la description complète du connecteur `unharnessed`.
