@@ -32,7 +32,7 @@ class Tests(unittest.TestCase):
   sonnet=next(m for m in metadata() if m['slug']=='claude-code-sonnet')
   self.assertEqual(sonnet['display_name'],'Claude Sonnet');self.assertEqual(sonnet['default_reasoning_level'],'medium')
   self.assertEqual([l['effort'] for l in sonnet['supported_reasoning_levels']],['low','medium','high','xhigh','max'])
-  self.assertIn('Claude Sonnet 5.5',sonnet['description'])
+  self.assertIn('Claude Sonnet 5.6',sonnet['description'])
  def test_fable_profile(self):
   fable=next(m for m in metadata() if m['slug']=='claude-code-fable')
   self.assertEqual(fable['display_name'],'Claude Fable');self.assertEqual(fable['default_reasoning_level'],'medium')

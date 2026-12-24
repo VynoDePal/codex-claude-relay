@@ -98,7 +98,7 @@ class ClaudeDesktopTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual([m['slug'] for m in models], ['gpt-test', 'glm-5.3-flash', 'deepseek-v4.1', 'claude-code-opus', 'claude-code-fable', 'claude-code-sonnet', 'gemini-4-neon'])
                     claude = next(m for m in models if m['slug'] == 'claude-code-opus')
                     self.assertEqual(claude['display_name'], 'Claude Opus')
-                    self.assertIn('Claude Opus 5.5', claude['description'])
+                    self.assertIn('Claude Opus 5.6', claude['description'])
                     self.assertEqual([l['effort'] for l in claude['supported_reasoning_levels']], ['low', 'medium', 'high', 'xhigh', 'max'])
                     fable = next(m for m in models if m['slug'] == 'claude-code-fable')
                     self.assertEqual(fable['display_name'], 'Claude Fable')
@@ -117,14 +117,14 @@ import json, sys
 from pathlib import Path
 args=sys.argv[1:]
 Path("observed.json").write_text(json.dumps({"args":args,"input":json.loads(sys.stdin.readline())}))
-print(json.dumps({"type":"result","structured_output":{"text":"ok","calls":[]},"modelUsage":{"claude-opus-5-5":{}}}))
+print(json.dumps({"type":"result","structured_output":{"text":"ok","calls":[]},"modelUsage":{"claude-opus-5-6":{}}}))
 ''')
             executable.chmod(0o700)
             payload = {'model': 'claude-code-opus', 'input': 'hello', 'reasoning': {'effort': 'xhigh'}}
             with patch('claude_relay.pathlib.Path.home', return_value=root):
                 result = await run_cli(payload, root)
             args = json.loads((root / 'claude-selector/observed.json').read_text())['args']
-            self.assertEqual(args[args.index('--model') + 1], 'claude-opus-5-5')
+            self.assertEqual(args[args.index('--model') + 1], 'claude-opus-5-6')
             self.assertEqual(args[args.index('--effort') + 1], 'xhigh')
             self.assertEqual(args[args.index('--tools') + 1], '')
             self.assertIn('--strict-mcp-config', args)
@@ -140,7 +140,7 @@ print(json.dumps({"type":"result","structured_output":{"text":"ok","calls":[]},"
             with patch('claude_relay.pathlib.Path.home', return_value=root):
                 await run_cli(sonnet, root)
             args = json.loads((root / 'claude-selector/observed.json').read_text())['args']
-            self.assertEqual(args[args.index('--model') + 1], 'claude-sonnet-5-5')
+            self.assertEqual(args[args.index('--model') + 1], 'claude-sonnet-5-6')
             self.assertEqual(args[args.index('--effort') + 1], 'low')
 
     def test_custom_tool_grammar_reaches_the_model_with_namespace(self):
