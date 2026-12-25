@@ -14,6 +14,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Corrigé
 
+- Les longs chats avec beaucoup de captures d’écran échouaient avec l’erreur 413 au-delà de 64 Mo. Le routeur accepte maintenant 256 Mo par requête ; `CODEX_RELAY_MAX_BODY_MB` règle cette limite.
 - Les appels d’outils diffusés par les modèles GPU émettent maintenant `response.function_call_arguments.delta` et `.done`.
 
 ## [1.2.0] - 2026-11-11

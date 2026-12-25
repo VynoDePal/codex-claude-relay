@@ -68,6 +68,15 @@ systemctl --user enable --now codex-model-router codex-relays-check.path codex-r
 
 - **Arrêt des commandes après `interrupt_agent` :** activé par défaut pour les sous-agents Claude et Gemini (voir [Sous-agents](fonctionnement-claude.md#commandes-arrêtées-après-interrupt_agent)). Pour le désactiver, ajoutez `Environment=CODEX_INTERRUPT_STOPS_COMMANDS=0` avec `systemctl --user edit codex-model-router`, puis redémarrez le routeur.
 
+- **Taille maximale des requêtes :** Codex renvoie tout l’historique du chat à chaque requête, captures d’écran comprises. Le routeur accepte jusqu’à 256 Mo par requête. Pour changer cette valeur, de 1 à 1024 Mo, ajoutez la variable `CODEX_RELAY_MAX_BODY_MB` avec `systemctl --user edit codex-model-router` :
+
+  ```ini
+  [Service]
+  Environment=CODEX_RELAY_MAX_BODY_MB=512
+  ```
+
+  Redémarrez ensuite le routeur avec `systemctl --user restart codex-model-router`.
+
 ## Mettre à jour
 
 ```bash
