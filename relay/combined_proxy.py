@@ -95,9 +95,17 @@ def gpu_metadata(name):
  }
 
 
+def max_body_bytes():
+ # Codex resends the whole history, screenshots included, on every request.
+ # Claude still receives only the most recent images (MAX_INLINE_IMAGES).
+ try:value=int(os.environ.get('CODEX_RELAY_MAX_BODY_MB','256'))
+ except ValueError:value=256
+ return max(1,min(value,1024))*1024*1024
+
+
 def create_app(root=ROOT,openai=OPENAI,gpu=None,claude_runner=run_cli,gemini_runner=run_gemini_cli,interrupt_watch=True):
  if gpu is None:gpu=configured_gpu(root)
- app=web.Application(client_max_size=64*1024*1024)
+ app=web.Application(client_max_size=max_body_bytes())
  cache_dir=root/'gateway-compat';cache_dir.mkdir(parents=True,exist_ok=True)
  state={'openai':[],'gpu':[],'updated':0,'client_version':None,'lock':asyncio.Lock(),'research_lock':asyncio.Lock(),'claude_limit':asyncio.Semaphore(claude_concurrency()),'gemini_limit':asyncio.Semaphore(2),'catalog_refresh':None}
  for kind in (['openai','gpu'] if gpu else ['openai']):
